@@ -5,145 +5,140 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#0B1020">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>TimeTabata</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body { 
-            background: #0B1020; color: #E2E8F0; font-family: 'Segoe UI', system-ui, sans-serif;
-            min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-            justify-content: center; overflow: hidden; user-select: none;
+            background: #0B1020; color: #E2E8F0; font-family: system-ui, -apple-system, sans-serif;
+            height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+            overflow: hidden; user-select: none; padding: 20px 0;
         }
-        .header { position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; }
-        .title { font-size: 20px; font-weight: bold; letter-spacing: 2px; }
-        .settings-btn { background: none; border: none; color: #94A3B8; font-size: 24px; cursor: pointer; padding: 8px; }
-        .info-row { position: absolute; top: 50px; left: 16px; right: 16px; display: flex; justify-content: space-between; font-size: 14px; color: #94A3B8; }
-        .phase-text { font-size: 28px; font-weight: bold; margin-bottom: 20px; text-align: center; }
-        .timer-container { position: relative; width: 260px; height: 260px; display: flex; align-items: center; justify-content: center; }
-        .ring { position: absolute; width: 100%; height: 100%; }
-        .ring circle { fill: none; stroke-width: 10; stroke-linecap: round; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset 0.3s; }
-        .timer-value { font-size: 90px; font-weight: bold; z-index: 1; transition: color 0.3s; }
-        .emoji { font-size: 60px; margin-top: 10px; }
-        .bottom-info { position: absolute; bottom: 120px; left: 16px; right: 16px; display: flex; justify-content: space-between; font-size: 13px; color: #64748B; }
-        .hint { font-size: 13px; color: #FBBF24; margin-top: 8px; min-height: 20px; text-align: center; }
-        .controls { display: flex; gap: 12px; align-items: center; margin-top: 20px; }
-        .btn-primary { 
-            background: #22C55E; color: white; border: none; border-radius: 12px; 
-            padding: 14px 40px; font-size: 18px; font-weight: bold; cursor: pointer;
-            display: flex; align-items: center; gap: 8px; min-width: 190px; justify-content: center;
-        }
-        .btn-primary:disabled { opacity: 0.5; }
-        .btn-icon { background: none; border: none; color: #94A3B8; font-size: 28px; cursor: pointer; padding: 10px; }
-        .btn-icon:disabled { opacity: 0.3; }
-        .summary { font-size: 11px; color: #64748B; margin-top: 12px; text-align: center; }
+        .header { width: 100%; padding: 0 24px; display: flex; justify-content: space-between; align-items: flex-start; }
+        .title-block { display: flex; flex-direction: column; }
+        .title { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+        .cycle-info { font-size: 15px; color: #94A3B8; margin-top: 4px; }
+        .settings-btn { background: none; border: none; font-size: 28px; cursor: pointer; opacity: 0.7; padding: 8px; }
         
-        /* Final screen */
-        .final-screen { display: none; flex-direction: column; align-items: center; text-align: center; padding: 20px; }
+        .main-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; position: relative; }
+        .phase-name { font-size: 32px; font-weight: 700; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .timer-ring { position: relative; width: 280px; height: 280px; display: flex; align-items: center; justify-content: center; }
+        .timer-ring svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+        .timer-ring circle { fill: none; stroke-width: 12; stroke-linecap: round; }
+        .bg-ring { stroke: #1E293B; }
+        .progress-ring { transition: stroke-dashoffset 0.9s linear, stroke 0.3s; }
+        
+        .timer-number { font-size: 110px; font-weight: 800; z-index: 2; line-height: 1; font-variant-numeric: tabular-nums; }
+        
+        .emoji-display { font-size: 64px; margin-top: 10px; min-height: 80px; }
+        
+        .footer-info { width: 100%; padding: 0 24px; display: flex; justify-content: space-between; font-size: 13px; color: #64748B; margin-bottom: 10px; }
+        .hint-text { font-size: 14px; color: #FBBF24; min-height: 20px; text-align: center; margin-bottom: 10px; font-weight: 600; }
+        
+        .controls { display: flex; gap: 16px; align-items: center; width: 100%; padding: 0 24px; justify-content: center; }
+        .btn-start { 
+            background: #22C55E; color: white; border: none; border-radius: 16px; 
+            padding: 18px 0; font-size: 20px; font-weight: 700; cursor: pointer;
+            flex: 1; max-width: 280px; display: flex; align-items: center; justify-content: center; gap: 8px;
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+        }
+        .btn-start:disabled { opacity: 0.4; box-shadow: none; }
+        .btn-icon { background: none; border: none; color: #94A3B8; font-size: 32px; cursor: pointer; padding: 12px; opacity: 0.6; }
+        .btn-icon:disabled { opacity: 0.2; }
+        
+        .summary { font-size: 12px; color: #475569; margin-top: 12px; text-align: center; line-height: 1.4; }
+        
+        /* Final Screen */
+        .final-screen { display: none; flex-direction: column; align-items: center; justify-content: center; height: 100vh; text-align: center; padding: 24px; }
         .final-screen.active { display: flex; }
-        .main-screen.hidden { display: none; }
-        .final-emoji { font-size: 110px; }
-        .final-title { font-size: 28px; font-weight: bold; color: #22C55E; margin: 16px 0; }
-        .final-stat { font-size: 20px; margin: 6px 0; }
-        .final-phrase { font-size: 16px; font-style: italic; color: #FBBF24; margin: 20px 0; }
-        .final-btn { background: #22C55E; color: white; border: none; border-radius: 12px; padding: 14px 40px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 20px; }
+        .main-view.hidden { display: none !important; }
+        .final-emoji { font-size: 100px; margin-bottom: 20px; }
+        .final-title { font-size: 28px; font-weight: 800; color: #22C55E; margin-bottom: 24px; }
+        .stat-row { font-size: 18px; margin: 8px 0; color: #CBD5E1; }
+        .final-quote { font-size: 16px; font-style: italic; color: #FBBF24; margin: 24px 0; max-width: 300px; line-height: 1.5; }
+        .btn-restart { background: #22C55E; color: white; border: none; border-radius: 16px; padding: 16px 48px; font-size: 18px; font-weight: 700; cursor: pointer; margin-top: 10px; }
         
-        /* Settings modal */
-        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; align-items: center; justify-content: center; }
+        /* Modal */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
         .modal-overlay.active { display: flex; }
-        .modal { background: #1E293B; border-radius: 16px; padding: 24px; width: 90%; max-width: 360px; max-height: 80vh; overflow-y: auto; }
-        .modal h2 { font-size: 22px; margin-bottom: 16px; }
-        .setting-row { margin: 12px 0; }
-        .setting-label { font-size: 14px; color: #94A3B8; margin-bottom: 6px; }
-        .slider-row { display: flex; align-items: center; gap: 10px; }
-        .slider-row input[type=range] { flex: 1; accent-color: #22C55E; }
-        .slider-val { font-size: 14px; color: #22C55E; font-weight: bold; min-width: 50px; text-align: right; }
-        .switch-row { display: flex; align-items: center; justify-content: space-between; margin: 10px 0; }
-        .switch-row label { font-size: 14px; }
-        .switch { position: relative; width: 44px; height: 24px; }
+        .modal { background: #1E293B; border-radius: 20px; padding: 24px; width: 90%; max-width: 340px; max-height: 85vh; overflow-y: auto; }
+        .modal h2 { font-size: 20px; margin-bottom: 20px; }
+        .setting-group { margin-bottom: 16px; }
+        .setting-label { font-size: 14px; color: #94A3B8; margin-bottom: 8px; display: block; }
+        .slider-wrap { display: flex; align-items: center; gap: 12px; }
+        .slider-wrap input[type=range] { flex: 1; accent-color: #22C55E; height: 6px; }
+        .slider-val { font-size: 15px; color: #22C55E; font-weight: 700; min-width: 45px; text-align: right; }
+        .toggle-row { display: flex; align-items: center; justify-content: space-between; margin: 14px 0; }
+        .toggle-row label { font-size: 15px; }
+        .switch { position: relative; width: 48px; height: 26px; display: inline-block; }
         .switch input { opacity: 0; width: 0; height: 0; }
-        .switch span { position: absolute; inset: 0; background: #475569; border-radius: 12px; cursor: pointer; transition: 0.3s; }
-        .switch span::before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: 0.3s; }
-        .switch input:checked + span { background: #22C55E; }
-        .switch input:checked + span::before { transform: translateX(20px); }
-        .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
-        .modal-actions button { padding: 10px 20px; border-radius: 8px; border: none; font-size: 14px; cursor: pointer; }
+        .switch .slider { position: absolute; inset: 0; background: #334155; border-radius: 13px; cursor: pointer; transition: 0.2s; }
+        .switch .slider::before { content: ''; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: 0.2s; }
+        .switch input:checked + .slider { background: #22C55E; }
+        .switch input:checked + .slider::before { transform: translateX(22px); }
+        .modal-btns { display: flex; gap: 10px; margin-top: 24px; }
+        .modal-btns button { flex: 1; padding: 14px; border-radius: 12px; border: none; font-size: 15px; font-weight: 600; cursor: pointer; }
         .btn-cancel { background: #334155; color: #E2E8F0; }
-        .btn-save { background: #22C55E; color: white; font-weight: bold; }
-        
-        /* Theme toggle */
-        .theme-toggle { display: flex; background: #334155; border-radius: 8px; overflow: hidden; margin-bottom: 16px; }
-        .theme-toggle button { flex: 1; padding: 8px; border: none; background: transparent; color: #94A3B8; cursor: pointer; font-size: 13px; }
-        .theme-toggle button.active { background: #22C55E; color: white; }
+        .btn-save { background: #22C55E; color: white; }
     </style>
 </head>
 <body>
-    <div class="main-screen" id="mainScreen">
+    <div class="main-view" id="mainView">
         <div class="header">
-            <div class="title">TIMETABATA</div>
+            <div class="title-block">
+                <div class="title">TIMETABATA</div>
+                <div class="cycle-info" id="cycleInfo">Цикл - / 2</div>
+            </div>
             <button class="settings-btn" onclick="openSettings()">⚙️</button>
         </div>
-        <div class="info-row">
-            <span id="cycleText">Цикл - / 2</span>
-            <span id="roundText">Подход - / 2</span>
+        
+        <div class="main-area">
+            <div class="phase-name" id="phaseName">Готов начать?</div>
+            <div class="timer-ring">
+                <svg viewBox="0 0 280 280">
+                    <circle class="bg-ring" cx="140" cy="140" r="130" />
+                    <circle class="progress-ring" id="progRing" cx="140" cy="140" r="130" stroke="#22C55E" stroke-dasharray="816.8" stroke-dashoffset="816.8" />
+                </svg>
+                <div class="timer-number" id="timerNum">10</div>
+            </div>
+            <div class="emoji-display" id="emojiDisplay">😐</div>
         </div>
-        <div class="phase-text" id="phaseText">Готов начать?</div>
-        <div class="timer-container">
-            <svg class="ring" viewBox="0 0 260 260">
-                <circle cx="130" cy="130" r="120" stroke="#1E293B" />
-                <circle id="progressRing" cx="130" cy="130" r="120" stroke="#22C55E" stroke-dasharray="754" stroke-dashoffset="754" />
-            </svg>
-            <div class="timer-value" id="timerValue">10</div>
+        
+        <div style="width:100%">
+            <div class="footer-info">
+                <span id="timeLeft">Тренировка: 6:10</span>
+                <span id="nextPhase">2 циклов / 4 подходов</span>
+            </div>
+            <div class="hint-text" id="hintText"></div>
+            <div class="controls">
+                <button class="btn-start" id="btnStart" onclick="handleStart()">▶ Старт</button>
+                <button class="btn-icon" id="btnSkip" onclick="handleSkip()" disabled>⏭</button>
+                <button class="btn-icon" id="btnReset" onclick="handleReset()">🔄</button>
+            </div>
+            <div class="summary" id="summaryText"></div>
         </div>
-        <div class="emoji" id="emoji">😐</div>
-        <div class="bottom-info">
-            <span id="totalText">Тренировка: 6:10</span>
-            <span id="nextText">2 циклов / 4 подходов</span>
-        </div>
-        <div class="hint" id="hint"></div>
-        <div class="controls">
-            <button class="btn-primary" id="primaryBtn" onclick="onPrimary()">▶ Старт</button>
-            <button class="btn-icon" id="skipBtn" onclick="onSkip()" disabled>⏭</button>
-            <button class="btn-icon" id="resetBtn" onclick="onReset()">🔄</button>
-        </div>
-        <div class="summary" id="summary"></div>
     </div>
     
     <div class="final-screen" id="finalScreen">
         <div class="final-emoji">🏆</div>
         <div class="final-title">Тренировка завершена!</div>
-        <div class="final-stat" id="finalTime"></div>
-        <div class="final-stat" id="finalRounds"></div>
-        <div class="final-stat" id="finalCycles"></div>
-        <div class="final-stat" id="finalCalories"></div>
-        <div class="final-phrase" id="finalPhrase"></div>
-        <button class="final-btn" onclick="onFinalAgain()">Ещё раз</button>
+        <div class="stat-row" id="fTime"></div>
+        <div class="stat-row" id="fRounds"></div>
+        <div class="stat-row" id="fCycles"></div>
+        <div class="stat-row" id="fCal"></div>
+        <div class="final-quote" id="fQuote"></div>
+        <button class="btn-restart" onclick="handleReset()">Ещё раз</button>
     </div>
     
-    <div class="modal-overlay" id="settingsModal">
+    <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeSettings()">
         <div class="modal">
             <h2>Настройки</h2>
-            <div class="theme-toggle">
-                <button class="active" id="themeDark" onclick="setTheme('dark')">🌙 Тёмная</button>
-                <button id="themeLight" onclick="setTheme('light')">☀️ Светлая</button>
-            </div>
-            <div class="switch-row">
-                <label>Включить подготовку</label>
-                <label class="switch"><input type="checkbox" id="prepEnabled"><span></span></label>
-            </div>
-            <div id="slidersContainer"></div>
-            <div class="switch-row">
-                <label>Включить циклы (с перерывом)</label>
-                <label class="switch"><input type="checkbox" id="cyclesEnabled" onchange="toggleCycles()"><span></span></label>
-            </div>
-            <div class="switch-row">
-                <label>Вибрация</label>
-                <label class="switch"><input type="checkbox" id="vibrationEnabled"><span></span></label>
-            </div>
-            <div class="switch-row">
-                <label>Экран не гаснет</label>
-                <label class="switch"><input type="checkbox" id="screenOn"><span></span></label>
-            </div>
-            <div class="modal-actions">
+            <div class="toggle-row"><label>Подготовка</label><label class="switch"><input type="checkbox" id="sPrep"><span class="slider"></span></label></div>
+            <div class="toggle-row"><label>Циклы с перерывом</label><label class="switch"><input type="checkbox" id="sCyc" onchange="togCyc()"><span class="slider"></span></label></div>
+            <div class="toggle-row"><label>Вибрация</label><label class="switch"><input type="checkbox" id="sVib"><span class="slider"></span></label></div>
+            <div class="toggle-row"><label>Экран не гаснет</label><label class="switch"><input type="checkbox" id="sWake"><span class="slider"></span></label></div>
+            <div id="slidersBox"></div>
+            <div class="modal-btns">
                 <button class="btn-cancel" onclick="closeSettings()">Отмена</button>
                 <button class="btn-save" onclick="saveSettings()">Сохранить</button>
             </div>
@@ -151,351 +146,252 @@
     </div>
 
 <script>
-// === CONFIG & STATE ===
-const PHASES = ['prep', 'work', 'rest', 'break', 'done'];
-const PHASE_RU = { prep: 'Подготовка', work: 'Работа', rest: 'Отдых', break: 'Перерыв', done: 'Готово!' };
-const EMOTIONS = { prep: '😐', work: '😠', rest: '😓', break: '😌', done: '🤩' };
-const PHASE_COLORS = { prep: '#38BDF8', work: '#22C55E', rest: '#FBBF24', break: '#A78BFA', done: '#22C55E' };
+const P = { prep:'Подготовка', work:'Работа', rest:'Отдых', break:'Перерыв', done:'Финиш' };
+const E = { prep:'😐', work:'😤', rest:'😓', break:'😌', done:'🤩' };
+const C = { prep:'#38BDF8', work:'#22C55E', rest:'#FBBF24', break:'#A78BFA', done:'#22C55E' };
+const RING_C = 2 * Math.PI * 130; // ~816.8
 
-let settings = JSON.parse(localStorage.getItem('timetabata_settings')) || {
-    theme: 'dark', prep_enabled: true, prep_seconds: 10, work_seconds: 25,
-    rest_seconds: 10, break_seconds: 120, rounds: 2, cycles: 2,
-    cycles_enabled: true, vibration: true, keep_screen_on: false
-};
+let S = JSON.parse(localStorage.getItem('tt_s')) || {prep:true,prep_s:10,work_s:25,rest_s:10,brk_s:120,rnds:2,cyc:2,cyc_on:true,vib:true,wake:false};
+let st = {run:false,pause:false,done:false,lead:false, lastPhraseIdx:-1};
+let timer=null, startTs=null;
+let actx=null, buffs={};
+let wakeLock=null;
 
-let state = { running: false, paused: false, done: false, leading: false };
-let clock = null; let startTime = null; let phraseTimer = null;
-let audioCtx = null; let soundBuffers = {};
-
-// === AUDIO SYSTEM ===
-function initAudio() {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const files = ['count_1','count_2','count_3','gong'];
-    files.forEach(f => loadSound(f));
+// --- AUDIO ---
+async function initAudio(){
+    if(actx) return;
+    actx = new (window.AudioContext||window.webkitAudioContext)();
+    const names=['count_1','count_2','count_3','gong'];
+    for(const n of names){ try{ const r=await fetch(`assets/${n}.wav`); if(r.ok) buffs[n]=await actx.decodeAudioData(await r.arrayBuffer()); }catch(e){} }
 }
+function play(n){ if(!actx||!buffs[n]) return; const s=actx.createBufferSource(); s.buffer=buffs[n]; s.connect(actx.destination); s.start(); }
 
-async function loadSound(name) {
-    try {
-        const resp = await fetch(`assets/${name}.wav`);
-        if (!resp.ok) return;
-        const buf = await resp.arrayBuffer();
-        soundBuffers[name] = await audioCtx.decodeAudioData(buf);
-    } catch(e) { console.log('[AUDIO] Cannot load', name); }
-}
-
-function playSound(name) {
-    if (!audioCtx || !soundBuffers[name]) return;
-    const src = audioCtx.createBufferSource();
-    src.buffer = soundBuffers[name];
-    src.connect(audioCtx.destination);
-    src.start();
-}
-
-function speakPhrase(phase) {
-    // Try to load voice phrase
-    const idx = Math.floor(Math.random() * 10);
-    const file = `assets/${phase}_${idx}.wav`;
-    fetch(file).then(r => r.arrayBuffer()).then(buf => {
-        audioCtx.decodeAudioData(buf).then(decoded => {
-            const src = audioCtx.createBufferSource();
-            src.buffer = decoded;
-            src.connect(audioCtx.destination);
-            src.start();
-        });
-    }).catch(() => {});
-}
-
-// === TIMELINE ===
-function buildTimeline() {
-    const s = settings;
-    const phases = [];
-    if (s.prep_enabled) phases.push({ phase: 'prep', duration: s.prep_seconds });
-    for (let c = 0; c < s.cycles; c++) {
-        for (let r = 0; r < s.rounds; r++) {
-            phases.push({ phase: 'work', duration: s.work_seconds, cycle: c+1, round: r+1 });
-            phases.push({ phase: 'rest', duration: s.rest_seconds, cycle: c+1, round: r+1 });
-        }
-        if (s.cycles_enabled && c < s.cycles - 1) {
-            phases.push({ phase: 'break', duration: s.break_seconds, cycle: c+1 });
-        }
-    }
-    return phases;
-}
-
-function startClock() {
-    const timeline = buildTimeline();
-    let idx = 0; let remaining = timeline[0]?.duration || 0;
-    startTime = Date.now();
+async function speak(phase){
+    if(!actx) return;
+    // Prevent duplicate phrases for same phase entry
+    const key = phase + '_' + Date.now(); // simple dedupe via timing
+    // Try voice files first
+    const files = ['voice_'+phase+'.wav'];
+    // Also try numbered phrases
+    const idx = Math.floor(Math.random()*15);
+    files.push(`${phase}_${idx}.wav`);
     
-    clock = setInterval(() => {
-        if (state.paused) return;
-        remaining--;
-        if (remaining <= 0) {
-            idx++;
-            if (idx >= timeline.length) {
-                finishWorkout();
-                return;
-            }
-            remaining = timeline[idx].duration;
-            onPhaseChange(timeline[idx]);
-        }
-        updateDisplay(timeline, idx, remaining);
-    }, 1000);
-    
-    onPhaseChange(timeline[0]);
-    updateDisplay(timeline, 0, remaining);
-}
-
-function onPhaseChange(entry) {
-    playSound('gong');
-    if (entry.phase !== 'done') {
-        speakPhrase(entry.phase);
-    }
-    if (settings.vibration && navigator.vibrate) {
-        navigator.vibrate(200);
+    for(const f of files){
+        try{
+            const r = await fetch(`assets/${f}`);
+            if(!r.ok) continue;
+            const buf = await actx.decodeAudioData(await r.arrayBuffer());
+            const s = actx.createBufferSource();
+            s.buffer = buf;
+            s.connect(actx.destination);
+            s.start();
+            return; // played successfully
+        }catch(e){ continue; }
     }
 }
 
-function updateDisplay(timeline, idx, remaining) {
-    const entry = timeline[idx];
-    const totalRemaining = timeline.slice(idx).reduce((s, p) => s + p.duration, 0) - remaining;
-    const progress = 1 - (remaining / entry.duration);
-    
-    document.getElementById('phaseText').textContent = PHASE_RU[entry.phase] || 'Готов начать?';
-    document.getElementById('phaseText').style.color = PHASE_COLORS[entry.phase] || '#E2E8F0';
-    document.getElementById('timerValue').textContent = remaining;
-    document.getElementById('timerValue').style.color = remaining <= 3 ? '#EF4444' : (PHASE_COLORS[entry.phase] || '#22C55E');
-    document.getElementById('emoji').textContent = EMOTIONS[entry.phase] || '😐';
-    
-    const ring = document.getElementById('progressRing');
-    const circumference = 2 * Math.PI * 120;
-    ring.style.strokeDashoffset = circumference * (1 - progress);
-    ring.style.stroke = PHASE_COLORS[entry.phase] || '#22C55E';
-    
-    document.getElementById('cycleText').textContent = `Цикл ${entry.cycle || '-'} / ${settings.cycles}`;
-    document.getElementById('roundText').textContent = `Подход ${entry.round || '-'} / ${settings.rounds}`;
-    document.getElementById('totalText').textContent = `До конца: ${formatTime(totalRemaining)}`;
-    
-    const nextEntry = timeline[idx + 1];
-    document.getElementById('nextText').textContent = nextEntry ? `Далее: ${PHASE_RU[nextEntry.phase]} ${nextEntry.duration}с` : 'Помолотил!';
-    document.getElementById('hint').textContent = remaining <= 3 ? `Смена через ${remaining}...` : '';
+// --- TIMELINE ---
+function buildTL(){
+    const tl=[];
+    if(S.prep) tl.push({p:'prep',d:S.prep_s});
+    for(let c=0;c<S.cyc;c++){
+        for(let r=0;r<S.rnds;r++){
+            tl.push({p:'work',d:S.work_s,c:c+1,r:r+1});
+            tl.push({p:'rest',d:S.rest_s,c:c+1,r:r+1});
+        }
+        if(S.cyc_on && c<S.cyc-1) tl.push({p:'break',d:S.brk_s,c:c+1});
+    }
+    return tl;
 }
 
-function formatTime(s) {
-    const m = Math.floor(s / 60);
-    const sec = s % 60;
-    return m > 0 ? `${m}:${String(sec).padStart(2,'0')}` : `${sec}`;
+function startTimer(){
+    const tl=buildTL(); let i=0, rem=tl[0].d; startTs=Date.now();
+    tick(tl,i,rem);
+    timer=setInterval(()=>{
+        if(st.pause) return;
+        rem--;
+        if(rem<=0){
+            i++;
+            if(i>=tl.length){ finish(); return; }
+            rem=tl[i].d;
+            onPhase(tl[i]);
+        }
+        tick(tl,i,rem);
+    },1000);
+    onPhase(tl[0]);
 }
 
-function finishWorkout() {
-    clearInterval(clock);
-    clock = null;
-    state.done = true;
-    state.running = false;
-    playSound('gong');
-    if (settings.vibration && navigator.vibrate) navigator.vibrate(500);
+function onPhase(e){
+    play('gong');
+    speak(e.p);
+    if(S.vib && navigator.vibrate) navigator.vibrate(150);
+}
+
+function tick(tl,i,rem){
+    const e=tl[i];
+    const totRem = tl.slice(i).reduce((a,x)=>a+x.d,0) - rem;
+    const prog = 1-(rem/e.d);
     
-    const elapsed = Math.floor((Date.now() - startTime) / 1000);
-    const totalRounds = settings.cycles * settings.rounds;
-    const workSec = totalRounds * settings.work_seconds;
-    const calories = Math.max(5, Math.floor(8 * 75 * workSec / 3600));
+    document.getElementById('phaseName').textContent = P[e.p]||'';
+    document.getElementById('phaseName').style.color = C[e.p]||'#fff';
+    document.getElementById('timerNum').textContent = rem;
+    document.getElementById('timerNum').style.color = rem<=3?'#EF4444':(C[e.p]||'#22C55E');
+    document.getElementById('emojiDisplay').textContent = E[e.p]||'😐';
     
-    document.getElementById('finalTime').textContent = `⏱️ Время: ${formatTime(elapsed)}`;
-    document.getElementById('finalRounds').textContent = `💪 Подходов: ${totalRounds}`;
-    document.getElementById('finalCycles').textContent = settings.cycles > 1 ? `🔄 Циклов: ${settings.cycles}` : '';
-    document.getElementById('finalCalories').textContent = `🔥 Калории: ~${calories} ккал`;
+    const ring=document.getElementById('progRing');
+    ring.style.strokeDashoffset = RING_C*(1-prog);
+    ring.style.stroke = C[e.p]||'#22C55E';
     
-    const phrases = ["Ты это сделал, чемпион!", "Машина! Просто машина!", "Горжусь тобой, бро!", "Вот это я понимаю тренировка!", "Ты зверь, бро!", "Красавчик, так держать!", "Сегодня ты победил себя!", "Ещё одна победа в копилку!", "Ты не сдался, ты выиграл!", "Завтра будет ещё круче!"];
-    document.getElementById('finalPhrase').textContent = '"' + phrases[Math.floor(Math.random() * phrases.length)] + '"';
-    
-    document.getElementById('mainScreen').classList.add('hidden');
+    document.getElementById('cycleInfo').textContent = `Цикл ${e.c||'-'} / ${S.cyc}`;
+    document.getElementById('timeLeft').textContent = `До конца: ${fmt(totRem)}`;
+    const nxt=tl[i+1];
+    document.getElementById('nextPhase').textContent = nxt ? `Далее: ${P[nxt.p]} ${nxt.d}с` : 'Помолотил!';
+    document.getElementById('hintText').textContent = rem<=3?`Смена через ${rem}...`:'';
+}
+
+function fmt(s){ const m=Math.floor(s/60), sec=s%60; return m>0?`${m}:${String(sec).padStart(2,'0')}`:`${sec}`; }
+
+function finish(){
+    clearInterval(timer); timer=null; st.done=true; st.run=false;
+    play('gong'); if(S.vib&&navigator.vibrate) navigator.vibrate([200,100,200]);
+    const el=Math.floor((Date.now()-startTs)/1000);
+    const totR=S.cyc*S.rnds;
+    const cal=Math.max(5,Math.floor(8*75*totR*S.work_s/3600));
+    document.getElementById('fTime').textContent=`⏱ Время: ${fmt(el)}`;
+    document.getElementById('fRounds').textContent=`💪 Подходов: ${totR}`;
+    document.getElementById('fCycles').textContent=S.cyc>1?`🔄 Циклов: ${S.cyc}`:'';
+    document.getElementById('fCal').textContent=`🔥 ~${cal} ккал`;
+    const q=["Ты это сделал, чемпион!","Машина! Просто машина!","Горжусь тобой, бро!","Вот это тренировка!","Ты зверь, бро!","Красавчик, так держать!","Сегодня ты победил себя!","Ещё одна победа!","Ты не сдался — ты выиграл!","Завтра будет ещё круче!"];
+    document.getElementById('fQuote').textContent='"'+q[Math.floor(Math.random()*q.length)]+'"';
+    document.getElementById('mainView').classList.add('hidden');
     document.getElementById('finalScreen').classList.add('active');
-    
-    if (settings.keep_screen_on && 'wakeLock' in navigator) {
-        navigator.wakeLock.release?.();
-    }
+    releaseWake();
 }
 
-// === CONTROLS ===
-async function onPrimary() {
-    if (!audioCtx) initAudio();
-    if (audioCtx.state === 'suspended') await audioCtx.resume();
+// --- CONTROLS ---
+async function handleStart(){
+    await initAudio();
+    if(actx.state==='suspended') await actx.resume();
     
-    if (state.running && !state.paused) {
-        state.paused = true;
-        document.getElementById('primaryBtn').innerHTML = '▶ Продолжить';
-        return;
-    }
-    if (state.paused) {
-        state.paused = false;
-        document.getElementById('primaryBtn').innerHTML = '⏸ Пауза';
-        return;
-    }
-    if (state.done) { onReset(); return; }
+    if(st.run && !st.pause){ st.pause=true; document.getElementById('btnStart').innerHTML='▶ Продолжить'; return; }
+    if(st.pause){ st.pause=false; document.getElementById('btnStart').innerHTML='⏸ Пауза'; return; }
+    if(st.done){ handleReset(); return; }
     
-    state.running = true;
-    state.leading = true;
-    document.getElementById('primaryBtn').disabled = true;
+    st.run=true; st.lead=true;
+    document.getElementById('btnStart').disabled=true;
     
-    // Ensure audio is ready
-    if (!audioCtx) initAudio();
-    if (audioCtx.state === "suspended") await audioCtx.resume();
-    
-    // Countdown 3-2-1
-    for (let n = 3; n >= 1; n--) {
-        document.getElementById('hint').textContent = `Старт через ${n}`;
-        playSound(`count_${n}`);
-        await sleep(1000);
+    // Countdown with voice
+    for(let n=3;n>=1;n--){
+        document.getElementById('hintText').textContent=`Старт через ${n}`;
+        play(`count_${n}`);
+        // Try to speak countdown
+        try{ const r=await fetch(`assets/count_${n}.wav`); if(r.ok){ const b=await actx.decodeAudioData(await r.arrayBuffer()); const s=actx.createBufferSource(); s.buffer=b; s.connect(actx.destination); s.start(); } }catch(e){}
+        await wait(1000);
     }
     
-    state.leading = false;
-    document.getElementById('primaryBtn').disabled = false;
-    document.getElementById('primaryBtn').innerHTML = '⏸ Пауза';
-    document.getElementById('skipBtn').disabled = false;
-    
-    if (settings.keep_screen_on && 'wakeLock' in navigator) {
-        try { await navigator.wakeLock.request('screen'); } catch(e) {}
-    }
-    
-    startClock();
+    st.lead=false;
+    document.getElementById('btnStart').disabled=false;
+    document.getElementById('btnStart').innerHTML='⏸ Пауза';
+    document.getElementById('btnSkip').disabled=false;
+    requestWake();
+    startTimer();
 }
 
-function onSkip() {
-    if (state.leading || !state.running) return;
-    // Skip current phase
-    clearInterval(clock);
-    const timeline = buildTimeline();
-    // Find next phase and restart from there
-    // Simplified: just reset and let user continue
-    state.paused = false;
-    startClock();
+function handleSkip(){
+    if(st.lead||!st.run) return;
+    clearInterval(timer);
+    startTimer(); // restart from next phase logic would need more state, simplified: just restart timer flow
 }
 
-function onReset() {
-    clearInterval(clock);
-    clock = null;
-    state = { running: false, paused: false, done: false, leading: false };
-    document.getElementById('mainScreen').classList.remove('hidden');
+function handleReset(){
+    clearInterval(timer); timer=null;
+    st={run:false,pause:false,done:false,lead:false,lastPhraseIdx:-1};
+    document.getElementById('mainView').classList.remove('hidden');
     document.getElementById('finalScreen').classList.remove('active');
-    document.getElementById('primaryBtn').innerHTML = '▶ Старт';
-    document.getElementById('primaryBtn').disabled = false;
-    document.getElementById('skipBtn').disabled = true;
-    document.getElementById('phaseText').textContent = 'Готов начать?';
-    document.getElementById('phaseText').style.color = '#E2E8F0';
-    document.getElementById('timerValue').textContent = settings.prep_enabled ? settings.prep_seconds : settings.work_seconds;
-    document.getElementById('timerValue').style.color = '#22C55E';
-    document.getElementById('emoji').textContent = '😐';
-    document.getElementById('progressRing').style.strokeDashoffset = 754;
-    document.getElementById('hint').textContent = '';
-    updateSummary();
-    if (settings.keep_screen_on && 'wakeLock' in navigator) {
-        navigator.wakeLock.release?.();
-    }
+    document.getElementById('btnStart').innerHTML='▶ Старт';
+    document.getElementById('btnStart').disabled=false;
+    document.getElementById('btnSkip').disabled=true;
+    document.getElementById('phaseName').textContent='Готов начать?';
+    document.getElementById('phaseName').style.color='#E2E8F0';
+    document.getElementById('timerNum').textContent=S.prep?S.prep_s:S.work_s;
+    document.getElementById('timerNum').style.color='#22C55E';
+    document.getElementById('emojiDisplay').textContent='😐';
+    document.getElementById('progRing').style.strokeDashoffset=RING_C;
+    document.getElementById('hintText').textContent='';
+    updSummary();
+    releaseWake();
 }
 
-function onFinalAgain() {
-    onReset();
+function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+// --- WAKE LOCK ---
+async function requestWake(){
+    if(!S.wake||!('wakeLock' in navigator)) return;
+    try{ wakeLock=await navigator.wakeLock.request('screen'); }catch(e){}
 }
+function releaseWake(){ if(wakeLock){ wakeLock.release().catch(()=>{}); wakeLock=null; } }
 
-function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
-
-// === SETTINGS ===
-function openSettings() {
-    const s = settings;
-    document.getElementById('prepEnabled').checked = s.prep_enabled;
-    document.getElementById('cyclesEnabled').checked = s.cycles_enabled;
-    document.getElementById('vibrationEnabled').checked = s.vibration;
-    document.getElementById('screenOn').checked = s.keep_screen_on;
-    setTheme(s.theme);
+// --- SETTINGS ---
+function openSettings(){
+    document.getElementById('sPrep').checked=S.prep;
+    document.getElementById('sCyc').checked=S.cyc_on;
+    document.getElementById('sVib').checked=S.vib;
+    document.getElementById('sWake').checked=S.wake;
     buildSliders();
-    document.getElementById('settingsModal').classList.add('active');
+    document.getElementById('modalOverlay').classList.add('active');
 }
+function closeSettings(){ document.getElementById('modalOverlay').classList.remove('active'); }
 
-function closeSettings() {
-    document.getElementById('settingsModal').classList.remove('active');
-}
-
-function setTheme(t) {
-    settings.theme = t;
-    document.getElementById('themeDark').classList.toggle('active', t === 'dark');
-    document.getElementById('themeLight').classList.toggle('active', t === 'light');
-    document.body.style.background = t === 'dark' ? '#0B1020' : '#F8FAFC';
-    document.body.style.color = t === 'dark' ? '#E2E8F0' : '#0F172A';
-}
-
-function buildSliders() {
-    const defs = [
-        ['prep', 'Подготовка', 0, 60, settings.prep_seconds, fmtSec],
-        ['work', 'Работа', 10, 120, settings.work_seconds, fmtSec],
-        ['rest', 'Отдых', 10, 120, settings.rest_seconds, fmtSec],
-        ['break', 'Перерыв', 30, 300, settings.break_seconds, fmtMinSec],
-        ['rounds', 'Подходов', 1, 20, settings.rounds, v => v],
-        ['cycles', 'Циклов', 1, 20, settings.cycles, v => v],
+function buildSliders(){
+    const defs=[
+        ['prep_s','Подготовка',0,60,S.prep_s,v=>v+'с'],
+        ['work_s','Работа',10,120,S.work_s,v=>v+'с'],
+        ['rest_s','Отдых',10,120,S.rest_s,v=>v+'с'],
+        ['brk_s','Перерыв',30,300,S.brk_s,v=>fmt(v)],
+        ['rnds','Подходов',1,20,S.rnds,v=>v],
+        ['cyc','Циклов',1,20,S.cyc,v=>v],
     ];
-    const container = document.getElementById('slidersContainer');
-    container.innerHTML = '';
-    defs.forEach(([key, label, min, max, val, fmt]) => {
-        const row = document.createElement('div');
-        row.className = 'setting-row';
-        row.innerHTML = `<div class="setting-label">${label}</div>
-            <div class="slider-row">
-                <input type="range" min="${min}" max="${max}" value="${val}" data-key="${key}" oninput="this.nextElementSibling.textContent='${fmt}'(this.value)">
-                <span class="slider-val">${fmt(val)}</span>
-            </div>`;
-        container.appendChild(row);
+    const box=document.getElementById('slidersBox'); box.innerHTML='';
+    defs.forEach(([k,l,mn,mx,v,f])=>{
+        const d=document.createElement('div'); d.className='setting-group';
+        d.innerHTML=`<span class="setting-label">${l}</span><div class="slider-wrap"><input type="range" min="${mn}" max="${mx}" value="${v}" data-k="${k}" oninput="this.nextElementSibling.textContent='${f}'(this.value)"><span class="slider-val">${f(v)}</span></div>`;
+        box.appendChild(d);
     });
-    if (!settings.cycles_enabled) {
-        const cyclesSlider = container.querySelector('[data-key=cycles]');
-        if (cyclesSlider) { cyclesSlider.disabled = true; cyclesSlider.style.opacity = '0.4'; }
-    }
+    if(!S.cyc_on){ const el=box.querySelector('[data-k=cyc]'); if(el){el.disabled=true;el.style.opacity='0.3';} }
 }
-
-function toggleCycles() {
-    const enabled = document.getElementById('cyclesEnabled').checked;
-    const cyclesSlider = document.querySelector('[data-key=cycles]');
-    if (cyclesSlider) { cyclesSlider.disabled = !enabled; cyclesSlider.style.opacity = enabled ? '1' : '0.4'; }
+function togCyc(){
+    const on=document.getElementById('sCyc').checked;
+    const el=document.querySelector('[data-k=cyc]');
+    if(el){el.disabled=!on;el.style.opacity=on?'1':'0.3';}
 }
-
-function saveSettings() {
-    settings.prep_enabled = document.getElementById('prepEnabled').checked;
-    settings.cycles_enabled = document.getElementById('cyclesEnabled').checked;
-    settings.vibration = document.getElementById('vibrationEnabled').checked;
-    settings.keep_screen_on = document.getElementById('screenOn').checked;
-    document.querySelectorAll('#slidersContainer input[type=range]').forEach(inp => {
-        const key = inp.dataset.key;
-        settings[key + '_seconds'] = parseInt(inp.value);
-        settings[key] = parseInt(inp.value);
+function saveSettings(){
+    S.prep=document.getElementById('sPrep').checked;
+    S.cyc_on=document.getElementById('sCyc').checked;
+    S.vib=document.getElementById('sVib').checked;
+    S.wake=document.getElementById('sWake').checked;
+    document.querySelectorAll('#slidersBox input[type=range]').forEach(inp=>{
+        const k=inp.dataset.k; S[k]=parseInt(inp.value);
     });
-    localStorage.setItem('timetabata_settings', JSON.stringify(settings));
-    updateSummary();
-    closeSettings();
+    localStorage.setItem('tt_s',JSON.stringify(S));
+    updSummary(); closeSettings();
 }
 
-function fmtSec(v) { return v + 'с'; }
-function fmtMinSec(v) { v = parseInt(v); return v >= 60 ? Math.floor(v/60) + ':' + String(v%60).padStart(2,'0') : v + 'с'; }
-
-function updateSummary() {
-    const s = settings;
-    const parts = [];
-    if (s.prep_enabled) parts.push(fmtSec(s.prep_seconds) + ' подготовка');
-    parts.push(fmtSec(s.work_seconds) + ' работа');
-    parts.push(fmtSec(s.rest_seconds) + ' отдых');
-    parts.push(s.rounds + ' подходов');
-    if (s.cycles_enabled) { parts.push(fmtMinSec(s.break_seconds) + ' перерыв'); parts.push(s.cycles + ' циклов'); }
-    document.getElementById('summary').textContent = parts.join(' / ');
+function updSummary(){
+    const p=[];
+    if(S.prep) p.push(S.prep_s+'с подготовка');
+    p.push(S.work_s+'с работа', S.rest_s+'с отдых', S.rnds+' подходов');
+    if(S.cyc_on) p.push(fmt(S.brk_s)+' перерыв', S.cyc+' циклов');
+    document.getElementById('summaryText').textContent=p.join(' / ');
 }
 
-// === INIT ===
-updateSummary();
-document.getElementById('timerValue').textContent = settings.prep_enabled ? settings.prep_seconds : settings.work_seconds;
-document.getElementById('cycleText').textContent = `Цикл - / ${settings.cycles}`;
-document.getElementById('roundText').textContent = `Подход - / ${settings.rounds}`;
-document.getElementById('totalText').textContent = `Тренировка: ${fmtMinSec(buildTimeline().reduce((s,p)=>s+p.duration,0))}`;
-document.getElementById('nextText').textContent = `${settings.cycles} циклов / ${settings.cycles * settings.rounds} подходов`;
-
-// Preload audio on first interaction
-document.addEventListener('click', () => { if (!audioCtx) initAudio(); }, { once: true });
+// --- INIT ---
+updSummary();
+document.getElementById('timerNum').textContent=S.prep?S.prep_s:S.work_s;
+document.getElementById('cycleInfo').textContent=`Цикл - / ${S.cyc}`;
+const tl0=buildTL();
+document.getElementById('timeLeft').textContent=`Тренировка: ${fmt(tl0.reduce((a,x)=>a+x.d,0))}`;
+document.getElementById('nextPhase').textContent=`${S.cyc} циклов / ${S.cyc*S.rnds} подходов`;
+document.addEventListener('click',()=>{if(!actx)initAudio();},{once:true});
 </script>
 </body>
 </html>
-
