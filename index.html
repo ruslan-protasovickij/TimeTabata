@@ -28,7 +28,11 @@
         .bg-ring { stroke: #1E293B; }
         .progress-ring { transition: stroke-dashoffset 0.9s linear, stroke 0.3s; }
         
-        .timer-number { font-size: 110px; font-weight: 800; z-index: 2; line-height: 1; font-variant-numeric: tabular-nums; }
+        .timer-number { 
+            font-size: 110px; font-weight: 800; z-index: 2; line-height: 1; font-variant-numeric: tabular-nums;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        .timer-number.pop { transform: scale(1.2); opacity: 0.8; }
         
         .emoji-display { font-size: 64px; margin-top: 10px; min-height: 80px; }
         
@@ -149,10 +153,10 @@
 const P = { prep:'Подготовка', work:'Работа', rest:'Отдых', break:'Перерыв', done:'Финиш' };
 const E = { prep:'😐', work:'😤', rest:'😓', break:'😌', done:'🤩' };
 const C = { prep:'#38BDF8', work:'#22C55E', rest:'#FBBF24', break:'#A78BFA', done:'#22C55E' };
-const RING_C = 2 * Math.PI * 130; // ~816.8
+const RING_C = 2 * Math.PI * 130;
 
 let S = JSON.parse(localStorage.getItem('tt_s')) || {prep:true,prep_s:10,work_s:25,rest_s:10,brk_s:120,rnds:2,cyc:2,cyc_on:true,vib:true,wake:false};
-let st = {run:false,pause:false,done:false,lead:false, lastPhraseIdx:-1};
+let st = {run:false,pause:false,done:false,lead:false};
 let timer=null, startTs=null;
 let actx=null, buffs={};
 let wakeLock=null;
@@ -161,33 +165,52 @@ let wakeLock=null;
 async function initAudio(){
     if(actx) return;
     actx = new (window.AudioContext||window.webkitAudioContext)();
-    const names=['count_1','count_2','count_3','gong'];
-    for(const n of names){ try{ const r=await fetch(`assets/${n}.wav`); if(r.ok) buffs[n]=await actx.decodeAudioData(await r.arrayBuffer()); }catch(e){} }
+    // Preload countdown sounds 5-1 and gong
+    const names=['count_1','count_2','count_3','count_4','count_5','gong'];
+    for(const n of names){ 
+        try{ 
+            const r=await fetch(`assets/${n}.wav`); 
+            if(r.ok) buffs[n]=await actx.decodeAudioData(await r.arrayBuffer()); 
+        }catch(e){ console.log('Missing:',n); } 
+    }
 }
-function play(n){ if(!actx||!buffs[n]) return; const s=actx.createBufferSource(); s.buffer=buffs[n]; s.connect(actx.destination); s.start(); }
 
-async function speak(phase){
+function playSound(name){ 
+    if(!actx||!buffs[name]) return false; 
+    const s=actx.createBufferSource(); 
+    s.buffer=buffs[name]; 
+    s.connect(actx.destination); 
+    s.start(); 
+    return true;
+}
+
+async function speakPhrase(phase){
     if(!actx) return;
-    // Prevent duplicate phrases for same phase entry
-    const key = phase + '_' + Date.now(); // simple dedupe via timing
-    // Try voice files first
-    const files = ['voice_'+phase+'.wav'];
-    // Also try numbered phrases
-    const idx = Math.floor(Math.random()*15);
-    files.push(`${phase}_${idx}.wav`);
-    
-    for(const f of files){
-        try{
-            const r = await fetch(`assets/${f}`);
-            if(!r.ok) continue;
+    // Try voice_phase.wav first (Irina's phrase)
+    try{
+        const r = await fetch(`assets/voice_${phase}.wav`);
+        if(r.ok){
             const buf = await actx.decodeAudioData(await r.arrayBuffer());
             const s = actx.createBufferSource();
             s.buffer = buf;
             s.connect(actx.destination);
             s.start();
-            return; // played successfully
-        }catch(e){ continue; }
-    }
+            return;
+        }
+    }catch(e){}
+    
+    // Fallback to random numbered phrase
+    const idx = Math.floor(Math.random()*15);
+    try{
+        const r = await fetch(`assets/${phase}_${idx}.wav`);
+        if(r.ok){
+            const buf = await actx.decodeAudioData(await r.arrayBuffer());
+            const s = actx.createBufferSource();
+            s.buffer = buf;
+            s.connect(actx.destination);
+            s.start();
+        }
+    }catch(e){}
 }
 
 // --- TIMELINE ---
@@ -222,8 +245,8 @@ function startTimer(){
 }
 
 function onPhase(e){
-    play('gong');
-    speak(e.p);
+    playSound('gong');
+    speakPhrase(e.p);
     if(S.vib && navigator.vibrate) navigator.vibrate(150);
 }
 
@@ -234,8 +257,16 @@ function tick(tl,i,rem){
     
     document.getElementById('phaseName').textContent = P[e.p]||'';
     document.getElementById('phaseName').style.color = C[e.p]||'#fff';
-    document.getElementById('timerNum').textContent = rem;
-    document.getElementById('timerNum').style.color = rem<=3?'#EF4444':(C[e.p]||'#22C55E');
+    
+    const numEl = document.getElementById('timerNum');
+    numEl.textContent = rem;
+    numEl.style.color = rem<=3?'#EF4444':(C[e.p]||'#22C55E');
+    
+    // Animation pop effect
+    numEl.classList.remove('pop');
+    void numEl.offsetWidth; // trigger reflow
+    numEl.classList.add('pop');
+    
     document.getElementById('emojiDisplay').textContent = E[e.p]||'😐';
     
     const ring=document.getElementById('progRing');
@@ -253,16 +284,22 @@ function fmt(s){ const m=Math.floor(s/60), sec=s%60; return m>0?`${m}:${String(s
 
 function finish(){
     clearInterval(timer); timer=null; st.done=true; st.run=false;
-    play('gong'); if(S.vib&&navigator.vibrate) navigator.vibrate([200,100,200]);
+    playSound('gong'); 
+    speakPhrase('done');
+    if(S.vib&&navigator.vibrate) navigator.vibrate([200,100,200]);
+    
     const el=Math.floor((Date.now()-startTs)/1000);
     const totR=S.cyc*S.rnds;
     const cal=Math.max(5,Math.floor(8*75*totR*S.work_s/3600));
+    
     document.getElementById('fTime').textContent=`⏱ Время: ${fmt(el)}`;
     document.getElementById('fRounds').textContent=`💪 Подходов: ${totR}`;
     document.getElementById('fCycles').textContent=S.cyc>1?`🔄 Циклов: ${S.cyc}`:'';
     document.getElementById('fCal').textContent=`🔥 ~${cal} ккал`;
+    
     const q=["Ты это сделал, чемпион!","Машина! Просто машина!","Горжусь тобой, бро!","Вот это тренировка!","Ты зверь, бро!","Красавчик, так держать!","Сегодня ты победил себя!","Ещё одна победа!","Ты не сдался — ты выиграл!","Завтра будет ещё круче!"];
     document.getElementById('fQuote').textContent='"'+q[Math.floor(Math.random()*q.length)]+'"';
+    
     document.getElementById('mainView').classList.add('hidden');
     document.getElementById('finalScreen').classList.add('active');
     releaseWake();
@@ -280,12 +317,31 @@ async function handleStart(){
     st.run=true; st.lead=true;
     document.getElementById('btnStart').disabled=true;
     
-    // Countdown with voice
-    for(let n=3;n>=1;n--){
+    // Countdown 5-4-3-2-1 with Irina's voice
+    for(let n=5;n>=1;n--){
         document.getElementById('hintText').textContent=`Старт через ${n}`;
-        play(`count_${n}`);
-        // Try to speak countdown
-        try{ const r=await fetch(`assets/count_${n}.wav`); if(r.ok){ const b=await actx.decodeAudioData(await r.arrayBuffer()); const s=actx.createBufferSource(); s.buffer=b; s.connect(actx.destination); s.start(); } }catch(e){}
+        document.getElementById('timerNum').textContent = n;
+        document.getElementById('timerNum').style.color = '#FBBF24';
+        
+        // Play voice countdown if exists, else fallback to generic count
+        const played = playSound(`count_${n}`);
+        if(!played) {
+            // Try to fetch on fly if not preloaded
+            try{ 
+                const r=await fetch(`assets/count_${n}.wav`); 
+                if(r.ok){ 
+                    const b=await actx.decodeAudioData(await r.arrayBuffer()); 
+                    const s=actx.createBufferSource(); s.buffer=b; s.connect(actx.destination); s.start(); 
+                } 
+            }catch(e){}
+        }
+        
+        // Pop animation for countdown numbers
+        const numEl = document.getElementById('timerNum');
+        numEl.classList.remove('pop');
+        void numEl.offsetWidth;
+        numEl.classList.add('pop');
+        
         await wait(1000);
     }
     
@@ -293,6 +349,7 @@ async function handleStart(){
     document.getElementById('btnStart').disabled=false;
     document.getElementById('btnStart').innerHTML='⏸ Пауза';
     document.getElementById('btnSkip').disabled=false;
+    
     requestWake();
     startTimer();
 }
@@ -300,12 +357,12 @@ async function handleStart(){
 function handleSkip(){
     if(st.lead||!st.run) return;
     clearInterval(timer);
-    startTimer(); // restart from next phase logic would need more state, simplified: just restart timer flow
+    startTimer();
 }
 
 function handleReset(){
     clearInterval(timer); timer=null;
-    st={run:false,pause:false,done:false,lead:false,lastPhraseIdx:-1};
+    st={run:false,pause:false,done:false,lead:false};
     document.getElementById('mainView').classList.remove('hidden');
     document.getElementById('finalScreen').classList.remove('active');
     document.getElementById('btnStart').innerHTML='▶ Старт';
@@ -324,12 +381,28 @@ function handleReset(){
 
 function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
 
-// --- WAKE LOCK ---
+// --- WAKE LOCK (Fixed) ---
 async function requestWake(){
-    if(!S.wake||!('wakeLock' in navigator)) return;
-    try{ wakeLock=await navigator.wakeLock.request('screen'); }catch(e){}
+    if(!S.wake) return;
+    if('wakeLock' in navigator){
+        try{ 
+            wakeLock = await navigator.wakeLock.request('screen'); 
+            console.log('Wake Lock active');
+        }catch(e){ console.log('Wake Lock failed:', e); }
+    }
 }
-function releaseWake(){ if(wakeLock){ wakeLock.release().catch(()=>{}); wakeLock=null; } }
+function releaseWake(){ 
+    if(wakeLock){ 
+        wakeLock.release().then(()=>{wakeLock=null;}).catch(()=>{}); 
+    } 
+}
+
+// Re-acquire wake lock if released by OS
+if('wakeLock' in navigator){
+    navigator.wakeLock.addEventListener('release', () => {
+        if(st.run && S.wake) requestWake();
+    });
+}
 
 // --- SETTINGS ---
 function openSettings(){
