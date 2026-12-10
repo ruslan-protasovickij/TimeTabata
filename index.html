@@ -4,66 +4,69 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#0B1020">
-    <meta name="apple-mobile-web-app-capable" content="yes">
     <title>TimeTabata</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body { 
             background: #0B1020; color: #E2E8F0; font-family: system-ui, -apple-system, sans-serif;
-            height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-            overflow: hidden; user-select: none; padding: 20px 0;
+            height: 100vh; display: flex; flex-direction: column; overflow: hidden; user-select: none;
         }
-        .header { width: 100%; padding: 0 24px; display: flex; justify-content: space-between; align-items: flex-start; }
+        
+        /* HEADER */
+        .header { padding: 20px 24px 10px; display: flex; justify-content: space-between; align-items: flex-start; flex-shrink: 0; }
         .title-block { display: flex; flex-direction: column; }
         .title { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
         .cycle-info { font-size: 15px; color: #94A3B8; margin-top: 4px; }
-        .settings-btn { background: none; border: none; font-size: 28px; cursor: pointer; opacity: 0.7; padding: 8px; }
+        .settings-btn { background: none; border: none; font-size: 28px; cursor: pointer; opacity: 0.7; }
         
-        .main-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; position: relative; }
-        .phase-name { font-size: 32px; font-weight: 700; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; }
+        /* MAIN CONTENT */
+        .content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; min-height: 0; }
+        .phase-name { font-size: 28px; font-weight: 700; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; transition: color 0.3s; }
         
-        .timer-ring { position: relative; width: 280px; height: 280px; display: flex; align-items: center; justify-content: center; }
+        .timer-ring { position: relative; width: 260px; height: 260px; display: flex; align-items: center; justify-content: center; margin: 10px 0; }
         .timer-ring svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
         .timer-ring circle { fill: none; stroke-width: 12; stroke-linecap: round; }
         .bg-ring { stroke: #1E293B; }
         .progress-ring { transition: stroke-dashoffset 0.9s linear, stroke 0.3s; }
         
         .timer-number { 
-            font-size: 110px; font-weight: 800; z-index: 2; line-height: 1; font-variant-numeric: tabular-nums;
-            transition: transform 0.3s ease, opacity 0.3s ease;
+            font-size: 100px; font-weight: 800; z-index: 2; line-height: 1; font-variant-numeric: tabular-nums;
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
-        .timer-number.pop { transform: scale(1.2); opacity: 0.8; }
+        .timer-number.pop { transform: scale(1.15); }
         
-        .emoji-display { font-size: 64px; margin-top: 10px; min-height: 80px; }
+        .emoji-display { font-size: 56px; margin-top: 5px; min-height: 70px; }
         
-        .footer-info { width: 100%; padding: 0 24px; display: flex; justify-content: space-between; font-size: 13px; color: #64748B; margin-bottom: 10px; }
-        .hint-text { font-size: 14px; color: #FBBF24; min-height: 20px; text-align: center; margin-bottom: 10px; font-weight: 600; }
+        /* FOOTER INFO */
+        .footer-area { padding: 10px 24px 20px; flex-shrink: 0; }
+        .info-row { display: flex; justify-content: space-between; font-size: 13px; color: #64748B; margin-bottom: 8px; }
+        .hint-text { font-size: 14px; color: #FBBF24; text-align: center; min-height: 20px; margin-bottom: 12px; font-weight: 600; }
         
-        .controls { display: flex; gap: 16px; align-items: center; width: 100%; padding: 0 24px; justify-content: center; }
+        .controls { display: flex; gap: 16px; align-items: center; justify-content: center; margin-bottom: 12px; }
         .btn-start { 
             background: #22C55E; color: white; border: none; border-radius: 16px; 
-            padding: 18px 0; font-size: 20px; font-weight: 700; cursor: pointer;
-            flex: 1; max-width: 280px; display: flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 16px 0; font-size: 20px; font-weight: 700; cursor: pointer;
+            width: 100%; max-width: 260px; display: flex; align-items: center; justify-content: center; gap: 8px;
             box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
         }
         .btn-start:disabled { opacity: 0.4; box-shadow: none; }
-        .btn-icon { background: none; border: none; color: #94A3B8; font-size: 32px; cursor: pointer; padding: 12px; opacity: 0.6; }
+        .btn-icon { background: none; border: none; color: #94A3B8; font-size: 32px; cursor: pointer; padding: 8px; opacity: 0.6; }
         .btn-icon:disabled { opacity: 0.2; }
         
-        .summary { font-size: 12px; color: #475569; margin-top: 12px; text-align: center; line-height: 1.4; }
+        .summary { font-size: 11px; color: #475569; text-align: center; line-height: 1.4; opacity: 0.8; }
         
-        /* Final Screen */
-        .final-screen { display: none; flex-direction: column; align-items: center; justify-content: center; height: 100vh; text-align: center; padding: 24px; }
+        /* FINAL SCREEN */
+        .final-screen { display: none; flex-direction: column; align-items: center; justify-content: center; height: 100vh; text-align: center; padding: 24px; background: #0B1020; }
         .final-screen.active { display: flex; }
         .main-view.hidden { display: none !important; }
-        .final-emoji { font-size: 100px; margin-bottom: 20px; }
-        .final-title { font-size: 28px; font-weight: 800; color: #22C55E; margin-bottom: 24px; }
-        .stat-row { font-size: 18px; margin: 8px 0; color: #CBD5E1; }
-        .final-quote { font-size: 16px; font-style: italic; color: #FBBF24; margin: 24px 0; max-width: 300px; line-height: 1.5; }
-        .btn-restart { background: #22C55E; color: white; border: none; border-radius: 16px; padding: 16px 48px; font-size: 18px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+        .final-emoji { font-size: 90px; margin-bottom: 20px; }
+        .final-title { font-size: 26px; font-weight: 800; color: #22C55E; margin-bottom: 20px; }
+        .stat-row { font-size: 17px; margin: 6px 0; color: #CBD5E1; }
+        .final-quote { font-size: 16px; font-style: italic; color: #FBBF24; margin: 20px 0; max-width: 280px; line-height: 1.5; }
+        .btn-restart { background: #22C55E; color: white; border: none; border-radius: 16px; padding: 16px 40px; font-size: 18px; font-weight: 700; cursor: pointer; margin-top: 10px; }
         
-        /* Modal */
-        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+        /* MODAL */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 100; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
         .modal-overlay.active { display: flex; }
         .modal { background: #1E293B; border-radius: 20px; padding: 24px; width: 90%; max-width: 340px; max-height: 85vh; overflow-y: auto; }
         .modal h2 { font-size: 20px; margin-bottom: 20px; }
@@ -96,20 +99,20 @@
             <button class="settings-btn" onclick="openSettings()">⚙️</button>
         </div>
         
-        <div class="main-area">
+        <div class="content">
             <div class="phase-name" id="phaseName">Готов начать?</div>
             <div class="timer-ring">
-                <svg viewBox="0 0 280 280">
-                    <circle class="bg-ring" cx="140" cy="140" r="130" />
-                    <circle class="progress-ring" id="progRing" cx="140" cy="140" r="130" stroke="#22C55E" stroke-dasharray="816.8" stroke-dashoffset="816.8" />
+                <svg viewBox="0 0 260 260">
+                    <circle class="bg-ring" cx="130" cy="130" r="120" />
+                    <circle class="progress-ring" id="progRing" cx="130" cy="130" r="120" stroke="#22C55E" stroke-dasharray="754" stroke-dashoffset="754" />
                 </svg>
                 <div class="timer-number" id="timerNum">10</div>
             </div>
             <div class="emoji-display" id="emojiDisplay">😐</div>
         </div>
         
-        <div style="width:100%">
-            <div class="footer-info">
+        <div class="footer-area">
+            <div class="info-row">
                 <span id="timeLeft">Тренировка: 6:10</span>
                 <span id="nextPhase">2 циклов / 4 подходов</span>
             </div>
@@ -153,7 +156,7 @@
 const P = { prep:'Подготовка', work:'Работа', rest:'Отдых', break:'Перерыв', done:'Финиш' };
 const E = { prep:'😐', work:'😤', rest:'😓', break:'😌', done:'🤩' };
 const C = { prep:'#38BDF8', work:'#22C55E', rest:'#FBBF24', break:'#A78BFA', done:'#22C55E' };
-const RING_C = 2 * Math.PI * 130;
+const RING_C = 2 * Math.PI * 120; // ~754
 
 let S = JSON.parse(localStorage.getItem('tt_s')) || {prep:true,prep_s:10,work_s:25,rest_s:10,brk_s:120,rnds:2,cyc:2,cyc_on:true,vib:true,wake:false};
 let st = {run:false,pause:false,done:false,lead:false};
@@ -161,59 +164,46 @@ let timer=null, startTs=null;
 let actx=null, buffs={};
 let wakeLock=null;
 
-// --- AUDIO ---
+// --- AUDIO SYSTEM ---
 async function initAudio(){
     if(actx) return;
     actx = new (window.AudioContext||window.webkitAudioContext)();
-    // Preload countdown sounds 5-1 and gong
+    // Preload essential sounds
     const names=['count_1','count_2','count_3','count_4','count_5','gong'];
     for(const n of names){ 
-        try{ 
-            const r=await fetch(`assets/${n}.wav`); 
-            if(r.ok) buffs[n]=await actx.decodeAudioData(await r.arrayBuffer()); 
-        }catch(e){ console.log('Missing:',n); } 
+        try{ const r=await fetch(`assets/${n}.wav`); if(r.ok) buffs[n]=await actx.decodeAudioData(await r.arrayBuffer()); }catch(e){} 
     }
 }
 
 function playSound(name){ 
     if(!actx||!buffs[name]) return false; 
-    const s=actx.createBufferSource(); 
-    s.buffer=buffs[name]; 
-    s.connect(actx.destination); 
-    s.start(); 
-    return true;
+    const s=actx.createBufferSource(); s.buffer=buffs[name]; s.connect(actx.destination); s.start(); return true;
 }
 
 async function speakPhrase(phase){
     if(!actx) return;
-    // Try voice_phase.wav first (Irina's phrase)
+    // Priority 1: voice_phase.wav (Irina's specific phrase)
     try{
         const r = await fetch(`assets/voice_${phase}.wav`);
         if(r.ok){
             const buf = await actx.decodeAudioData(await r.arrayBuffer());
-            const s = actx.createBufferSource();
-            s.buffer = buf;
-            s.connect(actx.destination);
-            s.start();
+            const s = actx.createBufferSource(); s.buffer = buf; s.connect(actx.destination); s.start();
             return;
         }
     }catch(e){}
     
-    // Fallback to random numbered phrase
+    // Priority 2: random numbered phrase (e.g., work_5.wav)
     const idx = Math.floor(Math.random()*15);
     try{
         const r = await fetch(`assets/${phase}_${idx}.wav`);
         if(r.ok){
             const buf = await actx.decodeAudioData(await r.arrayBuffer());
-            const s = actx.createBufferSource();
-            s.buffer = buf;
-            s.connect(actx.destination);
-            s.start();
+            const s = actx.createBufferSource(); s.buffer = buf; s.connect(actx.destination); s.start();
         }
     }catch(e){}
 }
 
-// --- TIMELINE ---
+// --- TIMELINE LOGIC ---
 function buildTL(){
     const tl=[];
     if(S.prep) tl.push({p:'prep',d:S.prep_s});
@@ -237,16 +227,16 @@ function startTimer(){
             i++;
             if(i>=tl.length){ finish(); return; }
             rem=tl[i].d;
-            onPhase(tl[i]);
+            onPhaseChange(tl[i]); // TRIGGER VOICE HERE
         }
         tick(tl,i,rem);
     },1000);
-    onPhase(tl[0]);
+    onPhaseChange(tl[0]);
 }
 
-function onPhase(e){
+function onPhaseChange(e){
     playSound('gong');
-    speakPhrase(e.p);
+    speakPhrase(e.p); // IRINA SPEAKS EVERY PHASE CHANGE
     if(S.vib && navigator.vibrate) navigator.vibrate(150);
 }
 
@@ -262,9 +252,9 @@ function tick(tl,i,rem){
     numEl.textContent = rem;
     numEl.style.color = rem<=3?'#EF4444':(C[e.p]||'#22C55E');
     
-    // Animation pop effect
+    // Animation pop
     numEl.classList.remove('pop');
-    void numEl.offsetWidth; // trigger reflow
+    void numEl.offsetWidth; 
     numEl.classList.add('pop');
     
     document.getElementById('emojiDisplay').textContent = E[e.p]||'😐';
@@ -284,8 +274,7 @@ function fmt(s){ const m=Math.floor(s/60), sec=s%60; return m>0?`${m}:${String(s
 
 function finish(){
     clearInterval(timer); timer=null; st.done=true; st.run=false;
-    playSound('gong'); 
-    speakPhrase('done');
+    playSound('gong'); speakPhrase('done');
     if(S.vib&&navigator.vibrate) navigator.vibrate([200,100,200]);
     
     const el=Math.floor((Date.now()-startTs)/1000);
@@ -317,30 +306,21 @@ async function handleStart(){
     st.run=true; st.lead=true;
     document.getElementById('btnStart').disabled=true;
     
-    // Countdown 5-4-3-2-1 with Irina's voice
+    // COUNTDOWN 5-4-3-2-1 WITH VOICE
     for(let n=5;n>=1;n--){
         document.getElementById('hintText').textContent=`Старт через ${n}`;
         document.getElementById('timerNum').textContent = n;
         document.getElementById('timerNum').style.color = '#FBBF24';
         
-        // Play voice countdown if exists, else fallback to generic count
+        // Play countdown sound
         const played = playSound(`count_${n}`);
         if(!played) {
-            // Try to fetch on fly if not preloaded
-            try{ 
-                const r=await fetch(`assets/count_${n}.wav`); 
-                if(r.ok){ 
-                    const b=await actx.decodeAudioData(await r.arrayBuffer()); 
-                    const s=actx.createBufferSource(); s.buffer=b; s.connect(actx.destination); s.start(); 
-                } 
-            }catch(e){}
+            try{ const r=await fetch(`assets/count_${n}.wav`); if(r.ok){ const b=await actx.decodeAudioData(await r.arrayBuffer()); const s=actx.createBufferSource(); s.buffer=b; s.connect(actx.destination); s.start(); } }catch(e){}
         }
         
-        // Pop animation for countdown numbers
+        // Pop animation
         const numEl = document.getElementById('timerNum');
-        numEl.classList.remove('pop');
-        void numEl.offsetWidth;
-        numEl.classList.add('pop');
+        numEl.classList.remove('pop'); void numEl.offsetWidth; numEl.classList.add('pop');
         
         await wait(1000);
     }
@@ -381,23 +361,16 @@ function handleReset(){
 
 function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
 
-// --- WAKE LOCK (Fixed) ---
+// --- WAKE LOCK ---
 async function requestWake(){
     if(!S.wake) return;
     if('wakeLock' in navigator){
-        try{ 
-            wakeLock = await navigator.wakeLock.request('screen'); 
-            console.log('Wake Lock active');
-        }catch(e){ console.log('Wake Lock failed:', e); }
+        try{ wakeLock = await navigator.wakeLock.request('screen'); }catch(e){}
     }
 }
-function releaseWake(){ 
-    if(wakeLock){ 
-        wakeLock.release().then(()=>{wakeLock=null;}).catch(()=>{}); 
-    } 
-}
+function releaseWake(){ if(wakeLock){ wakeLock.release().catch(()=>{}); wakeLock=null; } }
 
-// Re-acquire wake lock if released by OS
+// Re-acquire if released by OS
 if('wakeLock' in navigator){
     navigator.wakeLock.addEventListener('release', () => {
         if(st.run && S.wake) requestWake();
