@@ -11,15 +11,12 @@
             background: #0B1020; color: #E2E8F0; font-family: system-ui, -apple-system, sans-serif;
             height: 100vh; display: flex; flex-direction: column; overflow: hidden; user-select: none;
         }
-        
-        /* HEADER */
         .header { padding: 20px 24px 10px; display: flex; justify-content: space-between; align-items: flex-start; flex-shrink: 0; }
         .title-block { display: flex; flex-direction: column; }
         .title { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
         .cycle-info { font-size: 15px; color: #94A3B8; margin-top: 4px; }
         .settings-btn { background: none; border: none; font-size: 28px; cursor: pointer; opacity: 0.7; }
         
-        /* MAIN CONTENT */
         .content { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; min-height: 0; }
         .phase-name { font-size: 28px; font-weight: 700; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; transition: color 0.3s; }
         
@@ -37,7 +34,6 @@
         
         .emoji-display { font-size: 56px; margin-top: 5px; min-height: 70px; }
         
-        /* FOOTER INFO */
         .footer-area { padding: 10px 24px 20px; flex-shrink: 0; }
         .info-row { display: flex; justify-content: space-between; font-size: 13px; color: #64748B; margin-bottom: 8px; }
         .hint-text { font-size: 14px; color: #FBBF24; text-align: center; min-height: 20px; margin-bottom: 12px; font-weight: 600; }
@@ -55,7 +51,6 @@
         
         .summary { font-size: 11px; color: #475569; text-align: center; line-height: 1.4; opacity: 0.8; }
         
-        /* FINAL SCREEN */
         .final-screen { display: none; flex-direction: column; align-items: center; justify-content: center; height: 100vh; text-align: center; padding: 24px; background: #0B1020; }
         .final-screen.active { display: flex; }
         .main-view.hidden { display: none !important; }
@@ -65,7 +60,6 @@
         .final-quote { font-size: 16px; font-style: italic; color: #FBBF24; margin: 20px 0; max-width: 280px; line-height: 1.5; }
         .btn-restart { background: #22C55E; color: white; border: none; border-radius: 16px; padding: 16px 40px; font-size: 18px; font-weight: 700; cursor: pointer; margin-top: 10px; }
         
-        /* MODAL */
         .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 100; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
         .modal-overlay.active { display: flex; }
         .modal { background: #1E293B; border-radius: 20px; padding: 24px; width: 90%; max-width: 340px; max-height: 85vh; overflow-y: auto; }
@@ -156,7 +150,7 @@
 const P = { prep:'Подготовка', work:'Работа', rest:'Отдых', break:'Перерыв', done:'Финиш' };
 const E = { prep:'😐', work:'😤', rest:'😓', break:'😌', done:'🤩' };
 const C = { prep:'#38BDF8', work:'#22C55E', rest:'#FBBF24', break:'#A78BFA', done:'#22C55E' };
-const RING_C = 2 * Math.PI * 120; // ~754
+const RING_C = 2 * Math.PI * 120;
 
 let S = JSON.parse(localStorage.getItem('tt_s')) || {prep:true,prep_s:10,work_s:25,rest_s:10,brk_s:120,rnds:2,cyc:2,cyc_on:true,vib:true,wake:false};
 let st = {run:false,pause:false,done:false,lead:false};
@@ -169,7 +163,7 @@ async function initAudio(){
     if(actx) return;
     actx = new (window.AudioContext||window.webkitAudioContext)();
     // Preload essential sounds
-    const names=['count_1','count_2','count_3','count_4','count_5','gong'];
+    const names=['count_1','count_2','count_3','gong'];
     for(const n of names){ 
         try{ const r=await fetch(`assets/${n}.wav`); if(r.ok) buffs[n]=await actx.decodeAudioData(await r.arrayBuffer()); }catch(e){} 
     }
@@ -182,7 +176,7 @@ function playSound(name){
 
 async function speakPhrase(phase){
     if(!actx) return;
-    // Priority 1: voice_phase.wav (Irina's specific phrase)
+    // Try voice_phase.wav first (Irina's phrase)
     try{
         const r = await fetch(`assets/voice_${phase}.wav`);
         if(r.ok){
@@ -192,7 +186,7 @@ async function speakPhrase(phase){
         }
     }catch(e){}
     
-    // Priority 2: random numbered phrase (e.g., work_5.wav)
+    // Fallback to random numbered phrase
     const idx = Math.floor(Math.random()*15);
     try{
         const r = await fetch(`assets/${phase}_${idx}.wav`);
@@ -227,7 +221,7 @@ function startTimer(){
             i++;
             if(i>=tl.length){ finish(); return; }
             rem=tl[i].d;
-            onPhaseChange(tl[i]); // TRIGGER VOICE HERE
+            onPhaseChange(tl[i]);
         }
         tick(tl,i,rem);
     },1000);
@@ -236,7 +230,7 @@ function startTimer(){
 
 function onPhaseChange(e){
     playSound('gong');
-    speakPhrase(e.p); // IRINA SPEAKS EVERY PHASE CHANGE
+    speakPhrase(e.p);
     if(S.vib && navigator.vibrate) navigator.vibrate(150);
 }
 
@@ -306,19 +300,31 @@ async function handleStart(){
     st.run=true; st.lead=true;
     document.getElementById('btnStart').disabled=true;
     
-    // COUNTDOWN 5-4-3-2-1 WITH VOICE
-    for(let n=5;n>=1;n--){
+    // 1. Announce Prep immediately
+    document.getElementById('phaseName').textContent = P.prep;
+    document.getElementById('phaseName').style.color = C.prep;
+    document.getElementById('timerNum').textContent = S.prep_s;
+    document.getElementById('timerNum').style.color = C.prep;
+    speakPhrase('prep');
+    
+    // Wait for prep duration
+    await wait(S.prep_s * 1000);
+    
+    // 2. Countdown 3-2-1 with Irina's voice BEFORE Work starts
+    for(let n=3;n>=1;n--){
         document.getElementById('hintText').textContent=`Старт через ${n}`;
         document.getElementById('timerNum').textContent = n;
         document.getElementById('timerNum').style.color = '#FBBF24';
         
-        // Play countdown sound
-        const played = playSound(`count_${n}`);
-        if(!played) {
-            try{ const r=await fetch(`assets/count_${n}.wav`); if(r.ok){ const b=await actx.decodeAudioData(await r.arrayBuffer()); const s=actx.createBufferSource(); s.buffer=b; s.connect(actx.destination); s.start(); } }catch(e){}
-        }
+        // Play voice countdown if exists, else generic
+        try{ 
+            const r=await fetch(`assets/count_${n}.wav`); 
+            if(r.ok){ 
+                const b=await actx.decodeAudioData(await r.arrayBuffer()); 
+                const s=actx.createBufferSource(); s.buffer=b; s.connect(actx.destination); s.start(); 
+            } 
+        }catch(e){ playSound(`count_${n}`); }
         
-        // Pop animation
         const numEl = document.getElementById('timerNum');
         numEl.classList.remove('pop'); void numEl.offsetWidth; numEl.classList.add('pop');
         
@@ -331,7 +337,7 @@ async function handleStart(){
     document.getElementById('btnSkip').disabled=false;
     
     requestWake();
-    startTimer();
+    startTimer(); // Starts from WORK phase
 }
 
 function handleSkip(){
@@ -369,12 +375,8 @@ async function requestWake(){
     }
 }
 function releaseWake(){ if(wakeLock){ wakeLock.release().catch(()=>{}); wakeLock=null; } }
-
-// Re-acquire if released by OS
 if('wakeLock' in navigator){
-    navigator.wakeLock.addEventListener('release', () => {
-        if(st.run && S.wake) requestWake();
-    });
+    navigator.wakeLock.addEventListener('release', () => { if(st.run && S.wake) requestWake(); });
 }
 
 // --- SETTINGS ---
